@@ -1,7 +1,9 @@
 import {
     ProductInvalidNameException,
     ProductInvalidPriceException,
+    ProductInvalidQuantityException,
     ProductInvalidStockException,
+    ProductOutOfStockException,
     ProductStatusUnchangedException,
 } from './exceptions/product.exception.js';
 
@@ -113,6 +115,27 @@ export class Product {
         }
 
         this._isActive = false;
+    }
+
+    decrease(quantity: number): void {
+        Product.assertValidQuantity(quantity);
+        if (this._stock < quantity) {
+            throw new ProductOutOfStockException();
+        }
+
+        this._stock -= quantity;
+    }
+
+    static assertValidQuantity(quantity: number): void {
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > PRODUCT_STOCK_MAX
+        ) {
+            throw new ProductInvalidQuantityException(
+                `quantity must be an integer between 1 and ${PRODUCT_STOCK_MAX}`,
+            );
+        }
     }
 
     /** Validasi + normalisasi nama. Mengembalikan nama yang sudah di-trim. */

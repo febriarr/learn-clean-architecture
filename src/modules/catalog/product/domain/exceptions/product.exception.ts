@@ -15,17 +15,29 @@ export class ProductNotFoundException extends ResourceNotFoundException {
 
 export class ProductStatusUnchangedException extends ResourceConflictException {
     constructor(status: 'active' | 'inactive') {
-        super(`Product is already ${status}`, ProductErrorCode.STATUS_UNCHANGED);
+        super(
+            `Product is already ${status}`,
+            ProductErrorCode.STATUS_UNCHANGED,
+        );
     }
 }
 
 export class ProductSlugAlreadyExistsException extends ResourceConflictException {
-    constructor(slug: string, options: Pick<DomainExceptionOptions, 'cause'> = {}) {
-        super(`Product with slug "${slug}" already exists`, ProductErrorCode.SLUG_TAKEN, {
-            ...options,
-            // slug diturunkan dari name, jadi field yang perlu diperbaiki client adalah name
-            errors: { name: ['A product with a similar name already exists'] },
-        });
+    constructor(
+        slug: string,
+        options: Pick<DomainExceptionOptions, 'cause'> = {},
+    ) {
+        super(
+            `Product with slug "${slug}" already exists`,
+            ProductErrorCode.SLUG_TAKEN,
+            {
+                ...options,
+                // slug diturunkan dari name, jadi field yang perlu diperbaiki client adalah name
+                errors: {
+                    name: ['A product with a similar name already exists'],
+                },
+            },
+        );
     }
 }
 
@@ -37,24 +49,48 @@ export class ProductOutOfStockException extends BusinessRuleViolationException {
 
 export class ProductInvalidPriceException extends DomainValidationException {
     constructor(reason: string) {
-        super(`Product price is invalid: ${reason}`, ProductErrorCode.INVALID_PRICE, {
-            errors: { price: [reason] },
-        });
+        super(
+            `Product price is invalid: ${reason}`,
+            ProductErrorCode.INVALID_PRICE,
+            {
+                errors: { price: [reason] },
+            },
+        );
     }
 }
 
 export class ProductInvalidStockException extends DomainValidationException {
     constructor(reason: string) {
-        super(`Product stock is invalid: ${reason}`, ProductErrorCode.INVALID_STOCK, {
-            errors: { stock: [reason] },
-        });
+        super(
+            `Product stock is invalid: ${reason}`,
+            ProductErrorCode.INVALID_STOCK,
+            {
+                errors: { stock: [reason] },
+            },
+        );
     }
 }
 
 export class ProductInvalidNameException extends DomainValidationException {
     constructor(reason: string) {
-        super(`Product name is invalid: ${reason}`, ProductErrorCode.INVALID_NAME, {
-            errors: { name: [reason] },
-        });
+        super(
+            `Product name is invalid: ${reason}`,
+            ProductErrorCode.INVALID_NAME,
+            {
+                errors: { name: [reason] },
+            },
+        );
+    }
+}
+
+export class ProductInvalidQuantityException extends DomainValidationException {
+    constructor(reason: string) {
+        super(
+            `Quantity is invalid: ${reason}`,
+            ProductErrorCode.INVALID_QUANTITY,
+            {
+                errors: { quantity: [reason] },
+            },
+        );
     }
 }

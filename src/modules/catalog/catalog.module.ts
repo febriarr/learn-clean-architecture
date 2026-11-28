@@ -6,6 +6,9 @@ import { UpdateProductUseCase } from './product/application/update-product.use-c
 import { ProductRepository } from './product/domain/product.repository.js';
 import { TypeOrmProductRepository } from './product/infrastructure/typeorm-product.repository.js';
 import { ProductController } from './product/presentation/controllers/product.controller.js';
+import { DecreaseStockProductUseCase } from './product/application/decrease-with-pessimistic.use-case.js';
+import { DecreaseStockAtomicProductUseCase } from './product/application/decrease-with-atomic-update.use-case.js';
+import { ChangeProductStatusUseCase } from './product/application/change-product-status.use-case.js';
 
 @Module({
     // forFeature tetap dibutuhkan agar entity terdaftar lewat autoLoadEntities
@@ -14,6 +17,9 @@ import { ProductController } from './product/presentation/controllers/product.co
     providers: [
         CreateProductUseCase,
         UpdateProductUseCase,
+        DecreaseStockProductUseCase,
+        DecreaseStockAtomicProductUseCase,
+        ChangeProductStatusUseCase,
         {
             provide: ProductRepository,
             useClass: TypeOrmProductRepository,

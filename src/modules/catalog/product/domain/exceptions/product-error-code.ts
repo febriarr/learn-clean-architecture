@@ -6,6 +6,7 @@ export const ProductErrorCode = {
     INVALID_PRICE: 'PRODUCT_INVALID_PRICE',
     INVALID_STOCK: 'PRODUCT_INVALID_STOCK',
     INVALID_NAME: 'PRODUCT_INVALID_NAME',
+    INVALID_QUANTITY: 'PRODUCT_INVALID_QUANTITY',
 } as const;
 
 export type ProductErrorCode =

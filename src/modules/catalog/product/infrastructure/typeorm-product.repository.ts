@@ -37,6 +37,31 @@ export class TypeOrmProductRepository extends ProductRepository {
         });
     }
 
+    async findByIdForUpdate(id: string): Promise<Product | null> {
+        const entity = await this.orm.findOne({
+            where: { id },
+            lock: {
+                mode: 'pessimistic_write',
+            },
+        });
+        return entity === null ? null : ProductMapper.toDomain(entity);
+    }
+
+    async decreaseStockIfAvailable(
+        id: string,
+        quantity: number,
+    ): Promise<boolean> {
+        const result = await this.orm
+            .createQueryBuilder()
+            .update()
+            .set({ stock: () => '"stock" - :quantity' })
+            .where('"id" = :id', { id })
+            .andWhere('"stock" >= :quantity', { quantity })
+            .execute();
+
+        return (result.affected ?? 0) > 0;
+    }
+
     async save(product: Product): Promise<void> {
         try {
             await this.orm.save(ProductMapper.toPersistence(product));
@@ -48,7 +73,9 @@ export class TypeOrmProductRepository extends ProductRepository {
                 pg?.code === PostgresErrorCode.UNIQUE_VIOLATION &&
                 extractKeyColumns(pg.detail).includes('slug')
             ) {
-                throw new ProductSlugAlreadyExistsException(product.slug, { cause: error });
+                throw new ProductSlugAlreadyExistsException(product.slug, {
+                    cause: error,
+                });
             }
             throw error;
         }
